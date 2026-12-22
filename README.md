@@ -4,9 +4,11 @@
 
 **Compare Indian mandi prices and turn a rate per quintal into a value per bag.**
 
-[Field guide](OpenMandi-Field-Guide.pdf) · [Sample CSV](examples/prices.csv) · [Contributor guide](CONTRIBUTING.md) · [MIT license](LICENSE)
+**[Open the interactive demo](https://vikrampatel04.github.io/OpenMandi/)** · [Field guide](OpenMandi-Field-Guide.pdf) · [Sample CSV](examples/prices.csv) · [Contributor guide](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 ![Illustrative sunrise over green fields](docs/assets/dawn.webp)
+
+[![SDK checks](https://github.com/VIKRAMPATEL04/OpenMandi/actions/workflows/checks.yml/badge.svg)](https://github.com/VIKRAMPATEL04/OpenMandi/actions/workflows/checks.yml)
 
 ## Start in your browser
 
