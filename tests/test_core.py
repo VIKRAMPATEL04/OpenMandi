@@ -30,6 +30,12 @@ class TestCore(unittest.TestCase):
         with self.assertRaises(ValueError):
             bag_value(35, -1)
 
+    def test_round_lot_once(self):
+        self.assertEqual(bag_value(5000.11, 50), 2500.06)
+        self.assertEqual(bag_value(5000.11, 50, 2), 5000.11)
+        with self.assertRaises(ValueError):
+            bag_value(100, 35, 0.5)
+
     def test_mock(self):
         with patch("openmandi.build_opener") as mock:
             mock.return_value.open.return_value.__enter__.return_value.read.return_value = b'{"records":[],"total":0}'

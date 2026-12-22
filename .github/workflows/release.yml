@@ -1,0 +1,62 @@
+name: Package and release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact version from package.json without the v prefix
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency: openmandi-release
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate the requested version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$VERSION" = "$(node -p 'require("./package.json").version')"
+          grep -Fxq "## OpenMandi $VERSION" RELEASE.md
+      - run: python -m pip install 'setuptools>=77' wheel '.[excel,mcp]'
+      - run: npm test
+      - run: python -m unittest discover -s tests
+      - run: python tests/check_mcp.py
+      - run: python scripts/package.py
+      - run: bash scripts/check-packages.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers
+          path: |
+            dist/*
+            RELEASE.md
+          if-no-files-found: error
+          retention-days: 3
+  release:
+    runs-on: ubuntu-latest
+    needs: package
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installers
+      - name: Publish the tested files on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          (cd dist && sha256sum --check SHA256SUMS.txt)
+          gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "OpenMandi v$VERSION" --notes-file RELEASE.md

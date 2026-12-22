@@ -92,12 +92,17 @@ def read(path):
     return parse(Path(path).read_text(encoding="utf-8-sig"))
 
 
-def bag_value(price, kg):
-    """Gross rupees per bag rounded to the nearest paisa."""
+def bag_value(price, kg, bags=1):
+    """Gross rupees for a whole lot rounded once to the nearest paisa."""
+    if type(bags) is not int or not 1 <= bags <= 9007199254740991:
+        raise ValueError("Invalid bag count")
     price, kg = Decimal(str(price)), Decimal(str(kg))
     if not all(x.is_finite() and 0 < x < 100000000 for x in (price, kg)):
         raise ValueError("Expected positive price and kg")
-    return float((price * kg / 100).quantize(Decimal(".01"), rounding=ROUND_HALF_UP))
+    paise = (price * kg * bags).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+    if paise > 9007199254740991:
+        raise ValueError("Amount outside supported range")
+    return float(paise / 100)
 
 
 class _NoRedirect(HTTPRedirectHandler):

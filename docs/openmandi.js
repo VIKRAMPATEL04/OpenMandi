@@ -80,20 +80,35 @@
     const encode=x=>'"'+String(x??'').replace(/^([\s]*[=+@-])/,"'$1").replace(/"/g,'""')+'"';
     return [fields.join(','),...rows.map(row=>fields.map(k=>encode(row[k])).join(','))].join('\r\n');
   }
-  function bagValue(price,kg) {
-    if(![price,kg].every(x=>Number.isFinite(x) && x>0 && x<1e8)) throw Error('Expected positive price and kg');
-    return Math.round(price*kg)/100;
+  // Rupees per quintal times kg gives paise. Round only once per lot.
+  function bagValue(price,kg,bags=1) {
+    if(![price,kg].every(x=>Number.isFinite(x) && x>0 && x<1e8) ||
+       !Number.isSafeInteger(bags) || bags<1) throw Error('Invalid price, weight or bag count');
+    let paise=BigInt(bags), divisor=1n;
+    for (const value of [price,kg]) {
+      const [base,exp='0']=String(value).split('e');
+      const [whole,fraction='']=base.split('.');
+      paise*=BigInt(whole+fraction);
+      divisor*=10n**BigInt(fraction.length-Number(exp));
+    }
+    const result=(paise*2n+divisor)/(2n*divisor);
+    if(result>BigInt(Number.MAX_SAFE_INTEGER)) throw Error('Amount outside supported range');
+    return Number(result)/100;
   }
   async function fetchPage({apiKey,state,market,commodity,limit=500,offset=0,signal}={}) {
     if(!apiKey?.trim() || !Number.isInteger(limit) || limit<1 || limit>500 || !Number.isInteger(offset) || offset<0) throw Error('Check key or page size');
     const query=new URLSearchParams({'api-key':apiKey.trim(),format:'json',offset,limit});
     for(const [k,v] of Object.entries({state,market,commodity})) if(v) query.set('filters['+k+']',v);
-    let body;
+    let body,status;
     try {
       const res=await fetch(resource+'?'+query,{signal,redirect:'error',referrerPolicy:'no-referrer',cache:'no-store'});
+      status=res.status;
       if(res.ok) body=await res.json();
     } catch {}
-    if(!body?.records) throw Error('Could not read data.gov.in');
+    if(!status) throw Error('Network unavailable or browser blocked request');
+    if(status===401||status===403) throw Error('Access denied');
+    if(status===429) throw Error('Rate limited');
+    if(!Array.isArray(body?.records)) throw Error('Invalid response');
     return {...parse(body),received:body.records.length,total:body.total??null};
   }
   return Object.freeze({parse, normalize, seriesKey, bagValue, toCSV, fetchPage, resource});

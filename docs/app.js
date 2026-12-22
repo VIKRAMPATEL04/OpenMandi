@@ -98,7 +98,7 @@ function render(){
   ${shown.length>limit?`<button class="secondary more" data-action="more">${tr('Show more|और देखें|વધુ જુઓ')}</button>`:''}
   ${shown.length?'<div class="workspace"><section id="trend" class="panel"></section><section id="calc" class="panel"></section></div><section id="table" class="panel"></section>':`<div class="panel empty">${icon('star',30)}<p>${tr('Star a crop in this market to follow it here.|यहाँ देखने के लिए मंडी में फसल पर तारा लगाएँ।|અહીં જોવા માટે પાક પર તારો લગાવો.')}</p><button class="primary" data-action="home">${tr('Overview|बाज़ार|બજાર')}</button></div>`}`;
   if(shown.length){trend();calculator();table();}
-  $('footer').innerHTML=`${logo}<p>${tr('Independent open source project. Check dates and grades before trading.|स्वतंत्र ओपन सोर्स प्रोजेक्ट। सौदे से पहले तारीख और ग्रेड जाँचें।|સ્વતંત્ર ઓપન સોર્સ પ્રોજેક્ટ. સોદા પહેલાં તારીખ અને ગ્રેડ ચકાસો.')}<br>${source===1||source===2?tr('Reported prices may be delayed.|भाव देरी से आ सकते हैं।|ભાવ મોડા આવી શકે છે.'):tr('Fictional prices for demonstration only.|सभी नमूना भाव काल्पनिक हैं।|બધા નમૂના ભાવ કાલ્પનિક છે.')}</p><button data-action="dev">${icon('code')} SDK v0.1.0</button>`;
+  $('footer').innerHTML=`${logo}<p>${tr('Independent open source project. Check dates and grades before trading.|स्वतंत्र ओपन सोर्स प्रोजेक्ट। सौदे से पहले तारीख और ग्रेड जाँचें।|સ્વતંત્ર ઓપન સોર્સ પ્રોજેક્ટ. સોદા પહેલાં તારીખ અને ગ્રેડ ચકાસો.')}<br>${source===1||source===2?tr('Reported prices may be delayed.|भाव देरी से आ सकते हैं।|ભાવ મોડા આવી શકે છે.'):tr('Fictional prices for demonstration only.|सभी नमूना भाव काल्पनिक हैं।|બધા નમૂના ભાવ કાલ્પનિક છે.')}</p><button data-action="dev">${icon('code')} SDK v0.1.1</button>`;
 }
 function trend(){
   const x=current.at(-1);
@@ -155,7 +155,10 @@ function compute(){
     $('sum').textContent=tr('Enter a valid weight and whole bag count.|सही वज़न और पूरी बोरी संख्या डालें।|સાચું વજન અને પૂર્ણ સંખ્યા દાખલ કરો.');return;
   }
   const p=current.at(-1).modal_price;
-  $('sum').innerHTML=`<div>${tr('Estimated value|अनुमानित रकम|અંદાજિત રકમ')}<b>${(bags*kg).toLocaleString('en-IN',{maximumFractionDigits:2})} kg</b></div><strong>${money(Math.round(p*kg*bags)/100)}</strong>${money(sdk.bagValue(p,kg))} / ${tr('bag|बोरी|બોરી')}`;
+  let amount;
+  try{amount=sdk.bagValue(p,kg,bags);}
+  catch{$('sum').textContent=tr('Amount too large|रकम बहुत बड़ी है|રકમ ખૂબ મોટી છે');return;}
+  $('sum').innerHTML=`<div>${tr('Estimated value|अनुमानित रकम|અંદાજિત રકમ')}<b>${(bags*kg).toLocaleString('en-IN',{maximumFractionDigits:2})} kg</b></div><strong>${money(amount)}</strong>${money(sdk.bagValue(p,kg))} / ${tr('bag|बोरी|બોરી')}`;
 }
 function table(){
   const x=current.at(-1);

@@ -1,0 +1,4 @@
+include examples/prices.csv
+include tests/test_core.py
+include tests/check_mcp.py
+include CONTRIBUTING.md

@@ -8,7 +8,9 @@ function importer(){
   <label class="drop">${icon('upload',26)}<strong>${tr('Choose file|फ़ाइल चुनें|ફાઇલ પસંદ કરો')}</strong>CSV / JSON · 10 MB<input id="file" type="file" accept=".csv,.json"></label>
   <div class="links"><button data-action="template">${icon('save',15)} ${tr('Sample CSV|नमूना CSV|નમૂના CSV')}</button><a target="_blank" rel="noopener noreferrer" href="https://data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi">data.gov.in ↗</a></div>
   <details><summary>${tr('Connect with API key|API key से जोड़ें|API key વડે જોડો')}</summary><p>${tr('One page of up to 500 observations. Your key goes directly to api.data.gov.in in the request URL. It is not saved here. Use CSV if your browser blocks the request.|अधिकतम 500 रिकॉर्ड। कुंजी सीधे api.data.gov.in के URL में जाएगी। यह यहाँ सेव नहीं होती। त्रुटि पर CSV लें।|વધુમાં વધુ 500 નોંધ. કી સીધી api.data.gov.in ના URL માં જશે. અહીં સેવ થતી નથી. ભૂલ થાય તો CSV લો.')}</p>
-  <form id="connect" autocomplete="off"><input aria-label="API key" type="password" required placeholder="data.gov.in API key" id="token"><input aria-label="State" id="state" value="Gujarat" required><input aria-label="Market" id="market" placeholder="Market" value="Tharad" required><button class="primary">${tr('Fetch prices|भाव लाएँ|ભાવ લાવો')}</button></form></details>
+  <form id="connect" autocomplete="off"><input aria-label="API key" type="password" required placeholder="data.gov.in API key" id="token"><input aria-label="State" id="state" value="Gujarat" required><input aria-label="Market" id="market" placeholder="Market" value="Tharad" required><button class="primary">${tr('Fetch prices|भाव लाएँ|ભાવ લાવો')}</button>
+  <button class="secondary" type="submit" id="checkKey" formnovalidate>${tr('Check API|API जाँचें|API તપાસો')}</button>
+  <p>${tr('Check API requests one unfiltered record and leaves the dashboard unchanged. Enter the key again to fetch your market.|जाँच में एक रिकॉर्ड लिया जाता है। डैशबोर्ड नहीं बदलेगा। अपनी मंडी के भाव के लिए कुंजी दोबारा भरें।|તપાસમાં એક નોંધ લેવાય છે. ડેશબોર્ડ બદલાશે નહીં. બજારના ભાવ મેળવવા કી ફરી દાખલ કરો.')}</p></form></details>
   <p id="msg" role="status"></p>`);
   const target=$('msg');
   function accept(result,origin){
@@ -30,10 +32,37 @@ function importer(){
     e.target.value='';
   };
   $('connect').onsubmit=async e=>{
-    e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;target.textContent='…';
-    try{const req=sdk.fetchPage({apiKey:$('token').value,state:$('state').value.trim(),market:$('market').value.trim(),signal:AbortSignal.timeout(18000)});
-      $('token').value='';accept(await req,2);
-    }catch{target.textContent=tr('Cannot reach the source. Check your key or import CSV.|कुंजी जाँचें या CSV खोलें।|કી ચકાસો અથવા CSV ખોલો.');}finally{btn.disabled=false;}
+    e.preventDefault();
+    const checking=e.submitter?.id==='checkKey';
+    const apiKey=$('token').value.trim();
+    const state=$('state').value.trim(),market=$('market').value.trim();
+    if(!apiKey||(!checking&&(!state||!market))){
+      target.textContent=tr('Enter the required fields.|ज़रूरी जानकारी भरें।|જરૂરી માહિતી ભરો.');return;
+    }
+    const buttons=e.target.querySelectorAll('button');
+    buttons.forEach(b=>b.disabled=true);
+    const file=$('file');file.disabled=true;
+    $('token').value='';
+    target.textContent=tr('Contacting data.gov.in…|डेटा की जाँच हो रही है…|ડેટા તપાસી રહ્યા છીએ…');
+    target.style.color='';
+    try{
+      const result=await sdk.fetchPage({apiKey,signal:AbortSignal.timeout(18000),...(checking?{limit:1}:{state,market})});
+      if(checking){
+        if(!result.rows.length){
+          target.textContent=tr('API responded without a valid record.|API से मान्य रिकॉर्ड नहीं मिला।|API માંથી માન્ય નોંધ મળી નથી.');return;
+        }
+        const r=result.rows[0];
+        target.style.color='var(--green)';
+        target.textContent=tr('API check passed|API जाँच सफल|API તપાસ સફળ')+' · '+r.market+' · '+date(r.arrival_date);
+      }else accept(result,2);
+    }catch(err){
+      const msg={
+        'Access denied':'Access denied. Check your key.|अनुमति नहीं मिली। कुंजी जाँचें।|મંજૂરી મળી નથી. કી તપાસો.',
+        'Rate limited':'Request limit reached. Try later.|सीमा पूरी हुई। बाद में कोशिश करें।|મર્યાદા પૂરી થઈ. પછી પ્રયાસ કરો.',
+        'Network unavailable or browser blocked request':'Network or browser blocked the request. Try CSV.|कनेक्शन या ब्राउज़र में समस्या है। CSV खोलें।|નેટવર્ક અથવા બ્રાઉઝરની સમસ્યા છે. CSV ખોલો.'
+      };
+      target.textContent=tr(msg[err.message]||'Could not read prices. Check key or use CSV.|कुंजी जाँचें या CSV खोलें।|કી ચકાસો અથવા CSV ખોલો.');
+    }finally{buttons.forEach(b=>b.disabled=false);file.disabled=false;}
   };
 }
 function download(rows,name){
@@ -71,7 +100,7 @@ document.addEventListener('click',e=>{
       limit=Math.max(12,[...sites[i].series.keys()].indexOf(selection)+1);
       render();window.scrollTo(0,0);break;
     }
-    case 'dev':popup('OpenMandi SDK',`<p>v0.1.0 · MIT · JavaScript / Python</p>
+    case 'dev':popup('OpenMandi SDK',`<p>v0.1.1 · MIT · JavaScript / Python</p>
       <p>Read AGMARKNET prices in rupees per quintal. Keep market, variety, grade and date together. Try the local SDK from the project root.</p>
       <strong>Node.js</strong><pre>const om = require('./docs/openmandi');
 const fs = require('node:fs');

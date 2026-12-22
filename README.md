@@ -1,18 +1,29 @@
-<img src="docs/assets/mark.svg" width="56" alt="OpenMandi field and sun emblem">
+<img src="https://raw.githubusercontent.com/VIKRAMPATEL04/OpenMandi/main/docs/assets/mark.svg" width="56" alt="OpenMandi field and sun emblem">
 
 # OpenMandi
 
 **Compare Indian mandi prices and turn a rate per quintal into a value per bag.**
 
-**[Open the interactive demo](https://vikrampatel04.github.io/OpenMandi/)** · [Field guide](OpenMandi-Field-Guide.pdf) · [Sample CSV](examples/prices.csv) · [Contributor guide](CONTRIBUTING.md) · [MIT license](LICENSE)
+**[Open the interactive demo](https://vikrampatel04.github.io/OpenMandi/)** · [Field guide](https://github.com/VIKRAMPATEL04/OpenMandi/blob/main/OpenMandi-Field-Guide.pdf) · [Sample CSV](https://github.com/VIKRAMPATEL04/OpenMandi/blob/main/examples/prices.csv) · [Contributor guide](https://github.com/VIKRAMPATEL04/OpenMandi/blob/main/CONTRIBUTING.md) · [MIT license](https://github.com/VIKRAMPATEL04/OpenMandi/blob/main/LICENSE)
 
-![Illustrative sunrise over green fields](docs/assets/dawn.webp)
+![Illustrative sunrise over green fields](https://raw.githubusercontent.com/VIKRAMPATEL04/OpenMandi/main/docs/assets/dawn.webp)
 
 [![SDK checks](https://github.com/VIKRAMPATEL04/OpenMandi/actions/workflows/checks.yml/badge.svg)](https://github.com/VIKRAMPATEL04/OpenMandi/actions/workflows/checks.yml)
 
+## Install a released SDK
+
+[GitHub releases](https://github.com/VIKRAMPATEL04/OpenMandi/releases) include a standalone HTML dashboard, a JavaScript tarball and a Python wheel. Download the package for your language and run the matching command in your downloads folder.
+
+```sh
+npm install ./vikrampatel04-openmandi-0.1.1.tgz
+python -m pip install ./openmandi_india-0.1.1-py3-none-any.whl
+```
+
+For an installed JavaScript package, use `const om = require('@vikrampatel04/openmandi')`. Both `om.bagValue(5000.11, 50, 2)` and Python's `bag_value(5000.11, 50, 2)` return ₹5,000.11 for two 50 kg bags. The optional third argument defaults to one bag. Rounding happens once at the end.
+
 ## Start in your browser
 
-Extract the project and open **[docs/index.html](docs/index.html)** from your machine in Chrome, Edge or Firefox. No build step, login or API key is needed for the demo. For a consistent local origin, run `python -m http.server 8080 --bind 127.0.0.1 --directory docs` and visit http://127.0.0.1:8080/.
+Extract the project and open **[docs/index.html](https://github.com/VIKRAMPATEL04/OpenMandi/blob/main/docs/index.html)** from your machine in Chrome, Edge or Firefox. No build step, login or API key is needed for the demo. For a consistent local origin, run `python -m http.server 8080 --bind 127.0.0.1 --directory docs` and visit http://127.0.0.1:8080/.
 
 **हिन्दी** — फ़ाइल खोलें और ऊपर EN से हिन्दी चुनें। मंडी बदलने के लिए उसके नाम पर क्लिक करें। अपनी CSV से भाव देखने के लिए **डेटा लाएँ** चुनें। नमूना भाव काल्पनिक हैं।
 
@@ -36,6 +47,8 @@ Download a file from [DMI / AGMARKNET on data.gov.in](https://data.gov.in/resour
 | Prices | Positive plain numbers in ₹ per 100 kg. Minimum ≤ modal ≤ maximum. |
 | Repeated observations | First valid observation per state, district, market, commodity, variety, grade and date wins. Further matches are reported as duplicates or conflicts. |
 | Errors | Issue numbers start at 1 after the header, excluding empty CSV records. Review skipped records before use. Invalid file structure may stop the entire import. |
+
+**Test a personal API key.** Choose **Import data → Connect with API key → Check API**. A successful check reports the market and observation date for one unfiltered record, leaving your dashboard unchanged. To check a particular mandi, enter the key again with the state and market, then select **Fetch prices**. Check the dates before using the figures.
 
 The dashboard also supports one page of up to 500 records from data.gov.in with a personal key. Use the published English market and state spellings. Browser restrictions or API limitations can prevent a response. Import a download if necessary. Reported data may be delayed. Supply a multi-date file for history. No market feed is bundled.
 
@@ -88,4 +101,4 @@ Install the MCP extra above. Configure a compatible stdio client to run your env
 
 ## Project status
 
-Version 0.1.0 is a source distribution. Registry names are local metadata. No npm or PyPI publication is implied. This independent project has no government affiliation. The sample records and visuals are illustrative. Third-party data remains subject to its provider's terms. Code is MIT licensed. DM Sans is distributed under [SIL OFL](docs/assets/OFL.txt).
+The v0.1.1 distribution channel is GitHub Releases. Registry publication on npm and PyPI is pending. This independent project has no government affiliation. The sample records and visuals are illustrative. Third-party data remains subject to its provider's terms. Code is MIT licensed. DM Sans is distributed under [SIL OFL](https://github.com/VIKRAMPATEL04/OpenMandi/blob/main/docs/assets/OFL.txt).

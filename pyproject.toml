@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "openmandi-india"
-version = "0.1.0"
+version = "0.1.1"
 description = "Validate and compare Indian mandi price observations"
 requires-python = ">=3.10"
 license = "MIT"
@@ -20,3 +20,8 @@ openmandi-mcp = "openmandi.server:main"
 
 [tool.setuptools]
 packages = ["openmandi"]
+
+[project.urls]
+Homepage = "https://vikrampatel04.github.io/OpenMandi/"
+Source = "https://github.com/VIKRAMPATEL04/OpenMandi"
+Issues = "https://github.com/VIKRAMPATEL04/OpenMandi/issues"

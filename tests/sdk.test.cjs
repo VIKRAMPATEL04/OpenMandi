@@ -36,7 +36,21 @@ test('spreadsheet text neutralized',()=>assert.ok(sdk.toCSV([{...row,market:'=1+
 test('mock data.gov.in response, filtered page',async t=>{
   t.mock.method(globalThis,'fetch',async url=>{
     const u=new URL(url);assert.equal(u.searchParams.get('filters[market]'),'Tharad');
-    return {ok:true,json:async()=>({records:[row],total:5})};
+    return {status:200,ok:true,json:async()=>({records:[row],total:5})};
   });
   assert.equal((await sdk.fetchPage({apiKey:'example',market:'Tharad'})).total,5);
+});
+test('round half a paisa up and round the whole lot only once',()=>{
+  assert.equal(sdk.bagValue(5000.11,50),2500.06);
+  assert.equal(sdk.bagValue(5000.11,50,2),5000.11);
+  assert.throws(()=>sdk.bagValue(6000,50,1.5));
+  assert.equal(sdk.bagValue(0.0000001,20),0);
+});
+test('report API access errors without logging request details',async t=>{
+  const mock=t.mock.method(globalThis,'fetch',async()=>({status:403,ok:false}));
+  await assert.rejects(sdk.fetchPage({apiKey:'NO-LOG'}),{message:'Access denied'});
+  mock.mock.mockImplementation(async()=>({status:429,ok:false}));
+  await assert.rejects(sdk.fetchPage({apiKey:'NO-LOG'}),{message:'Rate limited'});
+  mock.mock.mockImplementation(async()=>{throw Error('NO-LOG')});
+  await assert.rejects(sdk.fetchPage({apiKey:'NO-LOG'}),{message:'Network unavailable or browser blocked request'});
 });
