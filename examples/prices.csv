@@ -1,0 +1,5 @@
+state,district,market,commodity,variety,grade,arrival_date,min_price,modal_price,max_price,data_origin
+Gujarat,Banaskantha,Tharad,Groundnut,G20,FAQ,18/12/2026,6190,6350,6460,SAMPLE
+Gujarat,Banaskantha,Tharad,Groundnut,G20,FAQ,21/12/2026,6360,6470,6560,SAMPLE
+Gujarat,Banaskantha,Deesa,Groundnut,G20,FAQ,21/12/2026,6265,6525,6765,SAMPLE
+Gujarat,Banaskantha,Tharad,Mustard,Black,FAQ,21/12/2026,5740,5930,6100,SAMPLE

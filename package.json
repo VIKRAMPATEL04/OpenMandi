@@ -1,0 +1,10 @@
+{
+  "name":"@vikrampatel04/openmandi",
+  "version":"0.1.0",
+  "description":"Parse and check Indian mandi price records in Node or a browser",
+  "main":"docs/openmandi.js",
+  "files":["docs/openmandi.js","examples/prices.csv","LICENSE"],
+  "license":"MIT",
+  "engines":{"node":">=18"},
+  "scripts":{"test":"node --test tests/*.test.cjs"}
+}
